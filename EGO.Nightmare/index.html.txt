@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PROJECT: EGO. NIGHTMARE - FINAL ARCHIVE</title>
+
+    
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Cinzel:wght@400;700&family=Nanum+Gothic+Coding:wght@400;700&family=Orbitron:wght@400;700;900&family=Rubik+Glitch&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+
+        /* =========================================
+
+           [SYSTEM CONFIGURATION]
+
+           ========================================= */
+
+        :root {
+
+            --bg-color: #050505;
+
+            
+
+            /* NEON PALETTE */
+
+            --neon-cyan: #00f3ff;
+
+            --neon-red: #ff003c;
+
+            --neon-green: #39ff14;
+
+            --neon-purple: #bc13fe;
+
+            --neon-gold: #ffd700;
+
+            --neon-white: #e0e0e0;
+
+            --neon-gray: #666;
+
+            
+
+            /* FONTS */
+
+            --font-head: 'Orbitron', sans-serif;
+
+            --font-body: 'Nanum Gothic Coding', monospace;
+
+            --font-ui: 'Share Tech Mono', monospace;
+
+            --font-glitch: 'Rubik Glitch', display;
+
+            
+
+            /* Z-INDEX LAYERS */
+
+            --z-scan: 100;
+
+            --z-intro: 3000;
+
+            --z-flash: 3500;
+
+            --z-warning: 5000;
+
+            --z-modal: 2000;
+
+            --z-tooltip: 4000;
+
+            --z-fx: 9999;
+
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+        
+
+        /* SCROLLBAR */
+
+        ::-webkit-scrollbar { width: 4px; }
+
+        ::-webkit-scrollbar-thumb { background: var(--neon-red); }
+
+        ::-webkit-scrollbar-track { background: #000; }
+
+        * { scrollbar-width: thin; scrollbar-color: var(--neon-red) #000; }
+
+        body {
+
+            background-color: var(--bg-color);
+
+            color: #e0e0e0;
+
+            font-family: var(--font-body);
+
+            overflow: hidden;
+
+            height: 100vh;
+
+        }
+
+        /* [FX LAYERS] */
+
+        .scanlines {
+
+            position: fixed; inset: 0; pointer-events: none; z-index: var(--z-scan);
+
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+
+            background-size: 100% 4px;
+
+            animation: scanAnim 10s linear infinite;
+
+        }
+
+        @keyframes scanAnim { from { background-position: 0 0; } to { background-position: 0 100%; } }
+
+        .noise-bg {
+
+            position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: 0.04;
+
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+
+        }
+
+        /* [GEOMETRIC UI UTILS] */
+
+        .cut-box {
+
+            clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+
+        }
+
+        .cut-btn {
+
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+
+        }
+
+        /* [CLICK FX] */
+
+        .click-fx {
+
+            position: fixed; top: 0; left: 0; width: 20px; height: 20px;
+
+            border: 2px solid var(--neon-cyan); background: rgba(0, 243, 255, 0.1);
+
+            transform: translate(-50%, -50%) scale(0); pointer-events: none; z-index: var(--z-fx);
+
+            animation: burstAnim 0.4s ease-out forwards;
+
+        }
+
+        @keyframes burstAnim {
+
+            0% { transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 1; }
+
+            100% { transform: translate(-50%, -50%) scale(4) rotate(45deg); opacity: 0; border-width: 0; }
+
+        }
+
+        .glitch-active { animation: clickGlitchAnim 0.2s linear; }
+
+        @keyframes clickGlitchAnim {
+
+            0% { transform: translate(0); }
+
+            25% { transform: translate(-3px, 3px); filter: hue-rotate(90deg); }
+
+            50% { transform: translate(3px, -3px); filter: hue-rotate(-90deg); }
+
+            75% { transform: translate(-3px, 0); }
+
+            100% { transform: translate(0); filter: none; }
+
+        }
+
+        /* [WARNING LAYER - MODIFIED] */
+
+        #warning-layer {
+
+            position: fixed; inset: 0; z-index: var(--z-warning);
+
+            background: rgba(0, 0, 0, 0.7); /* 배경 어둡게 */
+
+            display: flex; justify-content: center; align-items: center;
+
+            backdrop-filter: blur(2px); pointer-events: none;
+
+        }
+
+        /* 재난문자 스타일로 변경 */
+
+        .warning-box {
+
+            border: 2px solid var(--neon-red); 
+
+            border-radius: 10px; /* 둥근 모서리 */
+
+            background: #1a1a1a; 
+
+            color: #fff;
+
+            width: 500px;
+
+            padding: 0; /* 내부 패딩 제거 후 구조화 */
+
+            text-align: left; /* 좌측 정렬 */
+
+            font-family: var(--font-body);
+
+            box-shadow: 0 0 50px rgba(255, 0, 60, 0.3);
+
+            /* animation: warnShake 제거 */
+
+            animation: alertPulse 2s infinite;
+
+            overflow: hidden;
+
+            clip-path: none; /* 기존 컷팅 스타일 제거 */
+
+        }
+
+        .warning-header {
+
+            background: var(--neon-red);
+
+            color: #000;
+
+            padding: 15px 20px;
+
+            font-family: var(--font-head);
+
+            font-weight: 900;
+
+            font-size: 1.5rem;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+        }
+
+        .warning-content {
+
+            padding: 30px;
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 15px;
+
+            align-items: center;
+
+            text-align: center;
+
+        }
+
+        .warning-title { 
+
+            font-size: 2rem; 
+
+            font-weight: bold; 
+
+            color: var(--neon-red);
+
+            margin-bottom: 0; 
+
+            text-shadow: none;
+
+        }
+
+        .warning-sub { 
+
+            font-size: 1.1rem; 
+
+            font-family: var(--font-body); 
+
+            color: #ccc;
+
+            letter-spacing: 0;
+
+            line-height: 1.5;
+
+            animation: none; /* 깜빡임 제거 */
+
+        }
+
+        @keyframes alertPulse {
+
+            0% { box-shadow: 0 0 20px rgba(255, 0, 60, 0.2); border-color: rgba(255,0,60,0.5); }
+
+            50% { box-shadow: 0 0 60px rgba(255, 0, 60, 0.6); border-color: rgba(255,0,60,1); }
+
+            100% { box-shadow: 0 0 20px rgba(255, 0, 60, 0.2); border-color: rgba(255,0,60,0.5); }
+
+        }
+
+        /* [UTILITY] */
+
+        .hidden { display: none !important; }
+
+        .text-cyan { color: var(--neon-cyan); }
+
+        .text-red { color: var(--neon-red); }
+
+        .glitch-text { position: relative; animation: glitch 2s infinite; }
+
+        @keyframes glitch {
+
+            0% { text-shadow: 2px 0 var(--neon-red), -2px 0 var(--neon-cyan); }
+
+            5% { text-shadow: 2px 0 var(--neon-red), -2px 0 var(--neon-cyan); }
+
+            10% { text-shadow: none; 100% { text-shadow: none; } }
+
+        }
+
+        /* [INTRO LAYER] */
+
+        #intro-layer {
+
+            position: fixed; inset: 0; background: #000; z-index: var(--z-intro);
+
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+
+            transition: opacity 0.5s ease-in-out;
+
+        }
+
+        
+
+        #intro-ui-wrapper {
+
+            display: flex; flex-direction: column; align-items: center;
+
+        }
+
+        .intro-logo { 
+
+            font-family: var(--font-glitch); font-size: calc(6rem - 15px); 
+
+            color: var(--neon-red); text-shadow: 0 0 20px var(--neon-red); margin-bottom: 20px; 
+
+        }
+
+        .intro-access { 
+
+            background: transparent; border: 1px solid var(--neon-cyan); color: var(--neon-cyan);
+
+            padding: 15px 40px; font-family: var(--font-head); font-size: 1.2rem; cursor: pointer;
+
+            transition: 0.3s; letter-spacing: 2px; text-transform: uppercase;
+
+            clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+
+        }
+
+        .intro-access:hover { background: var(--neon-cyan); color: #000; filter: drop-shadow(0 0 10px var(--neon-cyan)); }
+
+        #boot-sequence {
+
+            width: 400px; display: flex; flex-direction: column; gap: 10px;
+
+        }
+
+        .boot-log-container {
+
+            font-family: var(--font-ui); font-size: 0.9rem; color: var(--neon-green);
+
+            height: 120px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+
+            text-align: left; margin-bottom: 5px;
+
+        }
+
+        .boot-line {
+
+            opacity: 0; animation: logFadeIn 0.1s forwards; margin-bottom: 2px;
+
+        }
+
+        @keyframes logFadeIn { to { opacity: 1; } }
+
+        .loader-box {
+
+            width: 100%; height: 6px; border: 1px solid #333; background: #111; position: relative;
+
+        }
+
+        .loader-bar {
+
+            height: 100%; background: var(--neon-cyan); width: 0%;
+
+            box-shadow: 0 0 10px var(--neon-cyan);
+
+            transition: width 0.05s linear;
+
+        }
+
+        .loader-text {
+
+            font-family: var(--font-head); font-size: 0.8rem; color: var(--neon-cyan);
+
+            text-align: right; margin-top: 5px;
+
+        }
+
+        /* [FLASH OVERLAY] */
+
+        #flash-overlay {
+
+            position: fixed; inset: 0; background: #fff; z-index: var(--z-flash);
+
+            pointer-events: none; opacity: 0;
+
+            mix-blend-mode: hard-light;
+
+        }
+
+        .flash-active { animation: flashAnim 0.8s ease-out forwards; }
+
+        @keyframes flashAnim {
+
+            0% { opacity: 1; background: #fff; }
+
+            20% { opacity: 0.8; background: var(--neon-cyan); }
+
+            100% { opacity: 0; }
+
+        }
+
+        /* [MAIN INTERFACE] */
+
+        #main-interface { 
+
+            height: 100%; display: flex; flex-direction: column; padding: 30px; 
+
+            opacity: 0; pointer-events: none; transition: opacity 0.8s ease-in-out; 
+
+        }
+
+        #main-interface.active { opacity: 1; pointer-events: auto; }
+
+        
+
+        header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #333; padding-bottom: 15px; margin-bottom: 20px; }
+
+        .sys-title { font-family: var(--font-head); font-size: 2rem; color: #fff; letter-spacing: 2px; }
+
+        .sys-info { font-family: var(--font-ui); color: #666; font-size: 0.9rem; text-align: right; display: flex; align-items: center; gap: 15px; }
+
+        
+
+        .btn-icon { cursor: pointer; color: var(--neon-cyan); font-size: 1.2rem; transition: 0.3s; }
+
+        .btn-icon:hover { text-shadow: 0 0 10px var(--neon-cyan); }
+
+        .btn-disconnect { 
+
+            background: none; border: 1px solid var(--neon-red); color: var(--neon-red); 
+
+            padding: 5px 15px; cursor: pointer; font-family: var(--font-ui); transition: 0.3s; 
+
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+
+        }
+
+        .btn-disconnect:hover { background: var(--neon-red); color: #fff; filter: drop-shadow(0 0 5px var(--neon-red)); }
+
+        .nav-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+
+        .nav-btn {
+
+            flex: 1; background: rgba(255,255,255,0.03); border: 1px solid #333; color: #888;
+
+            padding: 10px; cursor: pointer; font-family: var(--font-head); text-align: center;
+
+            transition: 0.3s; 
+
+            clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+
+        }
+
+        .nav-btn:hover { color: #fff; border-color: #666; background: rgba(255,255,255,0.05); }
+
+        .nav-btn.active { background: rgba(0, 243, 255, 0.1); border-color: var(--neon-cyan); color: var(--neon-cyan); filter: drop-shadow(0 0 5px rgba(0,243,255,0.5)); }
+
+        #content-view { flex: 1; overflow: hidden; position: relative; border: 1px solid #222; background: rgba(0,0,0,0.4); clip-path: polygon(20px 0, 100% 0, 100% 100%, 0 100%, 0 20px); }
+
+        .section-panel { height: 100%; overflow-y: auto; padding: 20px; display: none; animation: fadeIn 0.5s; }
+
+        .section-panel.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* [WORLD] */
+
+        .world-header { margin-bottom: 30px; border-bottom: 1px dashed #444; padding-bottom: 20px; }
+
+        .basic-setting { margin-bottom: 20px; border-left: 3px solid var(--neon-purple); padding-left: 15px; background: rgba(188, 19, 254, 0.05); padding: 15px; }
+
+        .basic-title { font-family: var(--font-head); color: var(--neon-cyan); margin-bottom: 8px; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
+
+        .basic-desc { color: #ccc; line-height: 1.6; font-size: 0.95rem; }
+
+        .timeline-item { position: relative; margin-left: 20px; padding-left: 30px; border-left: 2px solid #333; padding-bottom: 40px; }
+
+        .timeline-item::before { content: ''; position: absolute; left: -6px; top: 5px; width: 10px; height: 10px; background: var(--color); border-radius: 50%; box-shadow: 0 0 10px var(--color); }
+
+        .t-year { font-family: var(--font-head); font-size: 1.8rem; color: var(--color); line-height: 1; margin-bottom: 5px; }
+
+        .t-title { font-weight: bold; color: #fff; margin-bottom: 5px; font-size: 1.1rem; }
+
+        .t-desc { color: #888; font-size: 0.95rem; line-height: 1.5; }
+
+        /* [CODEX] */
+
+        .codex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+
+        .codex-card {
+
+            background: linear-gradient(135deg, rgba(255,255,255,0.02) 0%, rgba(0,0,0,0.8) 100%);
+
+            border: 1px solid rgba(255,255,255,0.1); padding: 20px; cursor: pointer;
+
+            transition: 0.3s; position: relative; overflow: hidden;
+
+            clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+
+        }
+
+        .codex-card:hover { border-color: var(--accent); filter: drop-shadow(0 0 5px var(--accent)); transform: translateY(-3px); }
+
+        .cc-icon { font-size: 2.5rem; margin-bottom: 15px; color: var(--accent); }
+
+        .cc-title { font-family: var(--font-head); font-size: 1.4rem; color: #fff; margin-bottom: 5px; }
+
+        .cc-desc { font-size: 0.85rem; color: #888; font-family: var(--font-ui); }
+
+        .detail-overlay {
+
+            position: absolute; inset: 0; background: #080808; z-index: 50;
+
+            display: flex; flex-direction: column; padding: 30px;
+
+            transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+        }
+
+        .detail-overlay.open { transform: translateX(0); }
+
+        .do-header { display: flex; justify-content: space-between; border-bottom: 1px solid #333; padding-bottom: 20px; margin-bottom: 20px; }
+
+        .do-title { font-family: var(--font-head); font-size: 2.5rem; color: #fff; }
+
+        .do-close { background: none; border: 1px solid var(--neon-red); color: var(--neon-red); padding: 5px 20px; cursor: pointer; font-family: var(--font-ui); }
+
+        .lore-box { margin-bottom: 30px; border-left: 3px solid #444; padding-left: 20px; }
+
+        .lore-h { font-family: var(--font-head); font-size: 1.2rem; color: var(--accent); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+
+        .lore-p { color: #ccc; line-height: 1.6; font-size: 0.95rem; margin-bottom: 8px; }
+
+        .redacted-text {
+
+            background: #000; color: transparent; cursor: help; padding: 0 5px;
+
+            transition: 0.3s; text-shadow: none; position: relative; display: inline-block;
+
+        }
+
+        .redacted-text::before {
+
+            content: "CLASSIFIED"; position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+
+            color: #333; font-size: 0.7em; display: flex; align-items: center; justify-content: center;
+
+            background: repeating-linear-gradient(45deg, #111, #111 5px, #222 5px, #222 10px);
+
+            pointer-events: none; letter-spacing: 1px;
+
+        }
+
+        .redacted-text:hover { background: transparent; color: var(--neon-red); text-shadow: 0 0 5px var(--neon-red); }
+
+        .redacted-text:hover::before { display: none; }
+
+        .hazard-block { border: 1px dashed var(--neon-red); background: rgba(255,0,60,0.05); padding: 15px; margin-top: 15px; }
+
+        .hazard-label { color: var(--neon-red); font-weight: bold; font-family: var(--font-ui); font-size: 0.8rem; margin-bottom: 5px; }
+
+        /* [CHARACTERS] */
+
+        .char-filter-bar { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+
+        .cf-btn { 
+
+            background: #111; border: 1px solid #333; color: #666; padding: 5px 15px; cursor: pointer; font-family: var(--font-ui); transition: 0.3s; 
+
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+
+        }
+
+        .cf-btn.active { border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 243, 255, 0.1); }
+
+        .char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+
+        .char-card {
+
+            background: #0a0a0a; border: 1px solid #333; height: 140px;
+
+            display: flex; cursor: pointer; transition: 0.3s; overflow: hidden; position: relative;
+
+            clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+
+        }
+
+        .char-card:hover { border-color: var(--accent); transform: translateX(5px); filter: drop-shadow(0 0 5px var(--accent)); }
+
+        .char-card:hover .char-bg-img { opacity: 0.6; transform: scale(1.1); filter: grayscale(0%); }
+
+        .char-bg-img {
+
+            position: absolute; top: 0; right: 0; width: 120px; height: 100%;
+
+            object-fit: cover; opacity: 0.3; transition: 0.4s;
+
+            filter: grayscale(100%) contrast(1.2);
+
+            clip-path: polygon(20% 0, 100% 0, 100% 100%, 0% 100%); z-index: 0;
+
+        }
+
+        .c-side { width: 5px; background: var(--accent); z-index: 2; position: relative; }
+
+        .c-body { padding: 15px; flex: 1; display: flex; flex-direction: column; justify-content: center; z-index: 2; position: relative; }
+
+        .c-name { font-family: var(--font-head); font-size: 1.2rem; color: #fff; margin-bottom: 5px; text-shadow: 2px 2px 0 #000; }
+
+        .c-role { font-family: var(--font-ui); font-size: 0.8rem; color: #888; background: rgba(0,0,0,0.7); display: inline-block; padding: 2px; }
+
+        .c-grade { align-self: flex-start; margin-top: auto; font-size: 1.5rem; font-weight: bold; color: #222; text-shadow: -1px -1px 0 var(--accent); font-family: var(--font-head); opacity: 0.8; }
+
+        /* [LOGS & TERMINAL] */
+
+        .log-container { display: flex; flex-direction: column; height: 100%; border: 1px solid #333; }
+
+        .log-main-area { display: flex; flex: 1; overflow: hidden; }
+
+        .log-list { width: 30%; border-right: 1px solid #333; background: rgba(0,0,0,0.3); overflow-y: auto; }
+
+        .log-item { padding: 12px 15px; border-bottom: 1px solid #222; color: #777; cursor: pointer; font-family: var(--font-ui); transition: 0.2s; }
+
+        .log-item:hover { color: var(--neon-green); background: rgba(0,255,0,0.05); }
+
+        .log-item.active { background: rgba(0,255,0,0.1); border-left: 3px solid var(--neon-green); color: #fff; }
+
+        
+
+        .log-viewer { flex: 1; padding: 30px; overflow-y: auto; font-family: var(--font-body); color: var(--neon-green); line-height: 1.6; }
+
+        .cursor { display: inline-block; width: 8px; height: 16px; background: var(--neon-green); animation: blink 1s infinite; vertical-align: text-bottom; }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .terminal-input-line {
+
+            border-top: 1px solid #333; background: #000; padding: 10px; display: flex; align-items: center; gap: 10px;
+
+        }
+
+        .term-prompt { color: var(--neon-green); font-family: var(--font-ui); }
+
+        #term-input {
+
+            background: transparent; border: none; color: var(--neon-green); font-family: var(--font-body); font-size: 1rem; flex: 1; outline: none;
+
+        }
+
+        /* [MODAL] */
+
+        .modal-overlay {
+
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: var(--z-modal);
+
+            display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s;
+
+        }
+
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .modal-box { 
+
+            width: 800px; max-height: 90vh; background: #0c0c0c; border: 1px solid #444; display: flex; 
+
+            filter: drop-shadow(0 0 20px rgba(0,0,0,0.8));
+
+            clip-path: polygon(30px 0, 100% 0, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%, 0 30px);
+
+        }
+
+        
+
+        .m-visual { 
+
+            width: 300px; background: #050505; border-right: 1px solid #333; 
+
+            position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+
+        }
+
+        .m-char-img { 
+
+            width: 100%; height: 100%; object-fit: cover; opacity: 0.8; filter: sepia(50%) hue-rotate(180deg) saturate(200%); 
+
+            transition: 0.5s;
+
+        }
+
+        .m-char-img:hover { opacity: 1; filter: none; }
+
+        .m-info { flex: 1; padding: 30px; position: relative; overflow-y: auto; }
+
+        .m-close { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; color: #555; cursor: pointer; }
+
+        .m-close:hover { color: var(--neon-red); }
+
+        
+
+        .m-name { font-family: var(--font-head); font-size: 2.5rem; color: #fff; line-height: 1; margin-bottom: 5px; }
+
+        .m-meta { font-family: var(--font-ui); color: var(--accent); font-size: 0.9rem; margin-bottom: 20px; }
+
+        .m-desc { color: #bbb; line-height: 1.7; margin-bottom: 20px; border-left: 3px solid #333; padding-left: 15px; }
+
+        
+
+        /* [CHART STYLE] */
+
+        .m-chart-container {
+
+            width: 100%; height: 200px; display: flex; justify-content: center; align-items: center;
+
+            margin-bottom: 20px; position: relative;
+
+        }
+
+        svg { overflow: visible; }
+
+        .chart-bg { fill: rgba(255,255,255,0.05); stroke: #333; stroke-width: 1; }
+
+        .chart-polygon { fill: rgba(0, 243, 255, 0.2); stroke: var(--neon-cyan); stroke-width: 2; transition: all 0.5s ease; }
+
+        .chart-label { font-family: var(--font-ui); font-size: 10px; fill: #666; text-anchor: middle; }
+
+        .chart-dot { fill: var(--neon-cyan); }
+
+        .m-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: var(--font-ui); color: #666; font-size: 0.85rem; }
+
+        .m-stats span { color: #eee; }
+
+        #tooltip { position: absolute; background: #000; border: 1px solid var(--neon-red); color: var(--neon-red); padding: 5px 10px; font-size: 0.8rem; pointer-events: none; z-index: var(--z-tooltip); opacity: 0; font-family: var(--font-ui); }
+
+        /* MOBILE */
+
+        @media (max-width: 768px) {
+
+            .modal-box { flex-direction: column; overflow-y: scroll; }
+
+            .m-visual { width: 100%; height: 200px; border-right: none; border-bottom: 1px solid #333; }
+
+            .log-main-area { flex-direction: column; }
+
+            .log-list { width: 100%; height: 150px; border-right: none; border-bottom: 1px solid #333; }
+
+            #boot-sequence { width: 90%; }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="scanlines"></div>
+
+    <div class="noise-bg"></div>
+
+    <div id="flash-overlay"></div>
+
+    <div id="warning-layer" class="hidden">
+
+        <div class="warning-box">
+
+            <div class="warning-header">
+
+                <i class="fa-solid fa-triangle-exclamation"></i> EMERGENCY ALERT
+
+            </div>
+
+            <div class="warning-content">
+
+                <div class="warning-title">RESTRICTED ACCESS</div>
+
+                <div class="warning-sub">
+
+                    [System] Unauthorized Bio-Signature detected.<br>
+
+                    보안 등급 위반. 접속이 차단되었습니다.
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <section id="intro-layer">
+
+        <div id="intro-ui-wrapper">
+
+            <div class="intro-logo glitch-text">EGO.NIGHTMARE</div>
+
+            <div style="font-family: var(--font-ui); color: #666; margin-bottom: 40px; letter-spacing: 2px;">
+
+                RESTRICTED ACCESS // LEVEL: BLACK
+
+            </div>
+
+            <button class="intro-access" onclick="bootSystem()">
+
+                <i class="fa-solid fa-fingerprint"></i> DECRYPT ARCHIVE
+
+            </button>
+
+        </div>
+
+        <div id="boot-sequence" class="hidden">
+
+            <div class="boot-log-container" id="boot-log-area"></div>
+
+            <div class="loader-box">
+
+                <div class="loader-bar" id="boot-loader-bar"></div>
+
+            </div>
+
+            <div class="loader-text" id="boot-percent">0%</div>
+
+        </div>
+
+    </section>
+
+    <main id="main-interface" class="hidden">
+
+        <header>
+
+            <div>
+
+                <div class="sys-title">ARCHIVE<span class="text-red">.SYS</span></div>
+
+                <div class="sys-info">
+
+                    STATUS: CONNECTED
+
+                    <i class="fa-solid fa-volume-high btn-icon" id="btn-mute" onclick="toggleMute()" title="Toggle Sound"></i>
+
+                </div>
+
+            </div>
+
+            <button class="btn-disconnect" onclick="returnToTitle()">
+
+                <i class="fa-solid fa-power-off"></i> ABORT
+
+            </button>
+
+        </header>
+
+        <nav class="nav-bar">
+
+            <div class="nav-btn active" onclick="switchTab('world')"><i class="fa-solid fa-globe"></i> WORLD</div>
+
+            <div class="nav-btn" onclick="switchTab('codex')"><i class="fa-solid fa-book-journal-whills"></i> CODEX</div>
+
+            <div class="nav-btn" onclick="switchTab('chars')"><i class="fa-solid fa-users-viewfinder"></i> PERSONNEL</div>
+
+            <div class="nav-btn" onclick="switchTab('logs')"><i class="fa-solid fa-terminal"></i> LOGS</div>
+
+        </nav>
+
+        <div id="content-view">
+
+            
+
+            <div id="view-world" class="section-panel active">
+
+                <div style="max-width: 800px; margin: 0 auto;" id="world-container"></div>
+
+            </div>
+
+            <div id="view-codex" class="section-panel">
+
+                <div class="codex-grid" id="codex-grid"></div>
+
+            </div>
+
+            <div id="codex-detail" class="detail-overlay">
+
+                <div class="do-header">
+
+                    <div class="do-title" id="cd-title">TITLE</div>
+
+                    <button class="do-close" onclick="closeDetail()">CLOSE FILE [ESC]</button>
+
+                </div>
+
+                <div style="overflow-y: auto; padding-right: 20px;" id="cd-content"></div>
+
+            </div>
+
+            <div id="view-chars" class="section-panel">
+
+                <div class="char-filter-bar">
+
+                    <button class="cf-btn active" onclick="filterChars('all')">ALL</button>
+
+                    <button class="cf-btn" onclick="filterChars('Arcane Tower')">ARCANE TOWER</button>
+
+                    <button class="cf-btn" onclick="filterChars('Free Agents')">FREE AGENTS</button>
+
+                    <button class="cf-btn" onclick="filterChars('Cult')">CULT</button>
+
+                    <button class="cf-btn" onclick="filterChars('Underground')">UNDERGROUND</button>
+
+                    <button class="cf-btn" onclick="filterChars('Others')">OTHERS</button>
+
+                </div>
+
+                <div class="char-grid" id="char-grid"></div>
+
+            </div>
+
+            <div id="view-logs" class="section-panel" style="padding:0;">
+
+                <div class="log-container">
+
+                    <div class="log-main-area">
+
+                        <div class="log-list" id="log-list"></div>
+
+                        <div class="log-viewer">
+
+                            <div id="log-output">
+
+                                > SYSTEM READY.<br>
+
+                                > WAITING FOR INPUT...<span class="cursor"></span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="terminal-input-line">
+
+                        <span class="term-prompt">ADMIN@EGO:~$</span>
+
+                        <input type="text" id="term-input" placeholder="Enter command (or Entity Name)..." autocomplete="off">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <div id="char-modal" class="modal-overlay">
+
+        <div class="modal-box">
+
+            <div class="m-visual" id="m-side">
+
+                <img src="" alt="Character" class="m-char-img" id="m-img">
+
+            </div>
+
+            <div class="m-info">
+
+                <i class="fa-solid fa-xmark m-close" onclick="closeModal()"></i>
+
+                <div class="m-name glitch-text" id="m-name">NAME</div>
+
+                <div class="m-meta" id="m-meta">FACTION // ROLE</div>
+
+                
+
+                <div class="m-stats">
+
+                    <div>ABILITY: <span id="m-ability"></span></div>
+
+                    <div>GRADE: <span id="m-grade"></span></div>
+
+                </div>
+
+                
+
+                <div style="margin: 20px 0; font-family: var(--font-head); font-style: italic; color: #fff;">
+
+                    "<span id="m-quote"></span>"
+
+                </div>
+
+                
+
+                <div class="m-chart-container" id="radar-chart-area">
+
+                    </div>
+
+                <div class="m-desc" id="m-desc"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="tooltip">DECRYPTING...</div>
+
+    <script>
+
+        /* =========================================
+
+           [SOUND SYSTEM (WEB AUDIO API)]
+
+           ========================================= */
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        let isMuted = false;
+
+        
+
+        let hoverOsc = null;
+
+        let hoverGain = null;
+
+        function toggleMute() {
+
+            isMuted = !isMuted;
+
+            const icon = document.getElementById('btn-mute');
+
+            if(isMuted) {
+
+                icon.classList.replace('fa-volume-high', 'fa-volume-xmark');
+
+                icon.style.color = '#555';
+
+            } else {
+
+                icon.classList.replace('fa-volume-xmark', 'fa-volume-high');
+
+                icon.style.color = 'var(--neon-cyan)';
+
+                playSound('click');
+
+            }
+
+        }
+
+        
+
+        function playSound(type) {
+
+            if (isMuted) return;
+
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const now = audioCtx.currentTime;
+
+            
+
+            const gain = audioCtx.createGain();
+
+            gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+
+                if (hoverOsc) { try { hoverOsc.stop(); hoverOsc.disconnect(); } catch(e){} }
+
+                if (hoverGain) { try { hoverGain.disconnect(); } catch(e){} }
+
+                const osc = audioCtx.createOscillator();
+
+                osc.connect(gain);
+
+                osc.type = 'sine';
+
+                osc.frequency.setValueAtTime(400, now);
+
+                osc.frequency.exponentialRampToValueAtTime(800, now + 0.1);
+
+                
+
+                gain.gain.setValueAtTime(0.05, now);
+
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+                
+
+                osc.start(now);
+
+                osc.stop(now + 0.1);
+
+                hoverOsc = osc; hoverGain = gain;
+
+            } 
+
+            else if (type === 'click') { 
+
+                const osc = audioCtx.createOscillator();
+
+                osc.connect(gain);
+
+                osc.type = 'square';
+
+                osc.frequency.setValueAtTime(1500, now);
+
+                osc.frequency.exponentialRampToValueAtTime(100, now + 0.08); 
+
+                gain.gain.setValueAtTime(0.05, now);
+
+                gain.gain.linearRampToValueAtTime(0, now + 0.08);
+
+                osc.start(now);
+
+                osc.stop(now + 0.08);
+
+                const osc2 = audioCtx.createOscillator();
+
+                const gain2 = audioCtx.createGain();
+
+                osc2.connect(gain2);
+
+                gain2.connect(audioCtx.destination);
+
+                osc2.type = 'sawtooth';
+
+                osc2.frequency.setValueAtTime(800, now + 0.02);
+
+                gain2.gain.setValueAtTime(0.02, now + 0.02);
+
+                gain2.gain.linearRampToValueAtTime(0, now + 0.06);
+
+                osc2.start(now + 0.02);
+
+                osc2.stop(now + 0.06);
+
+            } 
+
+            else if (type === 'access') {
+
+                const osc = audioCtx.createOscillator();
+
+                osc.connect(gain);
+
+                osc.type = 'sawtooth';
+
+                osc.frequency.setValueAtTime(220, now);
+
+                osc.frequency.linearRampToValueAtTime(880, now + 0.3);
+
+                gain.gain.setValueAtTime(0.1, now);
+
+                gain.gain.linearRampToValueAtTime(0.001, now + 0.5);
+
+                osc.start(now);
+
+                osc.stop(now + 0.5);
+
+            } 
+
+            else if (type === 'type') {
+
+                const osc = audioCtx.createOscillator();
+
+                osc.connect(gain);
+
+                osc.type = 'triangle';
+
+                osc.frequency.setValueAtTime(600, now);
+
+                gain.gain.setValueAtTime(0.02, now);
+
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+                osc.start(now);
+
+                osc.stop(now + 0.05);
+
+            } 
+
+            else if (type === 'alert') {
+
+                const osc1 = audioCtx.createOscillator();
+
+                const osc2 = audioCtx.createOscillator();
+
+                const gain1 = audioCtx.createGain();
+
+                const gain2 = audioCtx.createGain();
+
+                
+
+                osc1.connect(gain1); gain1.connect(audioCtx.destination);
+
+                osc2.connect(gain2); gain2.connect(audioCtx.destination);
+
+                osc1.type = 'square'; osc2.type = 'square';
+
+                const duration = 1.0; 
+
+                osc1.frequency.setValueAtTime(853, now);
+
+                osc2.frequency.setValueAtTime(960, now);
+
+                gain1.gain.setValueAtTime(0.2, now);
+
+                gain1.gain.setValueAtTime(0, now + 0.4);
+
+                gain1.gain.setValueAtTime(0.2, now + 0.5);
+
+                gain1.gain.setValueAtTime(0, now + 0.9);
+
+                
+
+                gain2.gain.setValueAtTime(0.2, now);
+
+                gain2.gain.setValueAtTime(0, now + 0.4);
+
+                gain2.gain.setValueAtTime(0.2, now + 0.5);
+
+                gain2.gain.setValueAtTime(0, now + 0.9);
+
+                osc1.start(now); osc1.stop(now + duration);
+
+                osc2.start(now); osc2.stop(now + duration);
+
+            }
+
+        }
+
+        /* =========================================
+
+           [GLOBAL FX]
+
+           ========================================= */
+
+        document.addEventListener('click', (e) => {
+
+            const burst = document.createElement('div');
+
+            burst.classList.add('click-fx');
+
+            burst.style.left = e.clientX + 'px';
+
+            burst.style.top = e.clientY + 'px';
+
+            document.body.appendChild(burst);
+
+            setTimeout(() => burst.remove(), 500);
+
+            if(e.target.tagName === 'BUTTON' || e.target.closest('.char-card') || e.target.closest('.nav-btn')) {
+
+                playSound('click');
+
+                const target = e.target.closest('.char-card') || e.target;
+
+                if(target) {
+
+                    target.classList.add('glitch-active');
+
+                    setTimeout(() => target.classList.remove('glitch-active'), 200);
+
+                }
+
+            }
+
+        });
+
+        document.body.addEventListener('mouseover', (e) => {
+
+            if(e.target.tagName === 'BUTTON' || e.target.closest('.char-card') || e.target.closest('.nav-btn')) {
+
+                playSound('hover');
+
+            }
+
+        });
+
+        /* =========================================
+
+           [DATABASE]
+
+           ========================================= */
+
+        const USER_IMG_LINK = "https://placehold.co/400x600/111/00f3ff.png?text=EGO+SYSTEM"; 
+
+        const DB = {
+
+            secrets: {
+
+                "침묵의 연주가": `
+
+                    <div style="color:var(--neon-red); border:1px solid var(--neon-red); padding:15px; margin-top:10px; background:rgba(255,0,0,0.05);">
+
+                        <strong style="font-size:1.2rem; font-family:var(--font-head);">> [RESTRICTED] ARCHIVE DECRYPTED</strong><br>
+
+                        <strong>ENTITY: SILENT CONDUCTOR</strong><br><br>
+
+                        <span style="color:#fff">[과거]</span> 바이올리니스트 '아드리안'. 예술이 무시당함 → 소통 단절.<br>
+
+                        <span style="color:#fff">[현재 이드]</span> 완벽한 공감/이해 갈망.<br>
+
+                        <span style="color:#fff">[활동]</span> 선율(감정) 강제 주입 → 타인 자아 붕괴(용해) → '이해' 확인.<br>
+
+                        <span style="color:#fff">[자아 조건]</span> 선율 저항 & 감정(슬픔/고독) 공명.
+
+                    </div>`,
+
+                "포식하는 지평선": `
+
+                    <div style="color:var(--neon-red); border:1px solid var(--neon-red); padding:15px; margin-top:10px; background:rgba(255,0,0,0.05);">
+
+                        <strong style="font-size:1.2rem; font-family:var(--font-head);">> [RESTRICTED] ARCHIVE DECRYPTED</strong><br>
+
+                        <strong>ENTITY: DEVOURING HORIZON</strong><br><br>
+
+                        <span style="color:#fff">[과거]</span> 심리학자 '엘라라'. 인류에 절망 → 자아=고통의 근원 결론.<br>
+
+                        <span style="color:#fff">[현재 이드]</span> 모든 고통(자아)을 끝내려는 '자비로운 공허'.<br>
+
+                        <span style="color:#fff">[활동]</span> 포식 → 대상 자아 흡수/소멸 → '구원' 실행.<br>
+
+                        <span style="color:#fff">[자아 조건]</span> 포식 저항 & '자아'의 존재 가치 증명.
+
+                    </div>`,
+
+                "조각난 에고의 기사": `
+
+                    <div style="color:var(--neon-red); border:1px solid var(--neon-red); padding:15px; margin-top:10px; background:rgba(255,0,0,0.05);">
+
+                        <strong style="font-size:1.2rem; font-family:var(--font-head);">> [RESTRICTED] ARCHIVE DECRYPTED</strong><br>
+
+                        <strong>ENTITY: FRAGMENTED EGO KNIGHT</strong><br><br>
+
+                        <span style="color:#fff">[과거]</span> 최강의 기사 '레온하르트'. 지키려던 모든 것을 잃음 → 배신감/무력감.<br>
+
+                        <span style="color:#fff">[현재 이드]</span> '진정한 강함'에 대한 증명 욕구.<br>
+
+                        <span style="color:#fff">[활동]</span> 결투 → 상대 최대 공포 실체화 → 패배 시, 상대의 이드(그림자)로 부활 → "나는 너의 일부다" 증명.<br>
+
+                        <span style="color:#fff">[자아 조건]</span> 이드(그림자)를 파괴가 아닌 '인정/수용'.
+
+                    </div>`
+
+            },
+
+            world: {
+
+                basics: [
+
+                    { title: "INCIDENT: THE ECLIPSE", desc: "2058년, 미지의 검은 운석 '이클립스'가 전 세계에 낙하. 대기 중에 미세입자 '에클립스 더스트'가 살포되며 전 인류가 감염되었다." },
+
+                    { title: "RESULT: NIGHTMARE", desc: "인류 대다수가 사망. 생존자는 강렬한 정신적 충격(공포/절망)에 노출될 경우, 이성을 잃고 끔찍한 괴물 '나이트메어'로 변이하는 불안정한 존재가 되었다." },
+
+                    { title: "RESULT: RIFT", desc: "극소수의 생존자는 더스트에 적응하여, 현실의 법칙을 무시하는 초능력 '리프트'를 각성했다." }
+
+                ],
+
+                timeline: [
+
+                    { year: "2058", title: "THE ECLIPSE FALL", color: "var(--neon-red)", desc: "검은 운석 낙하. 충격파로 해안 도시 소멸." },
+
+                    { year: "AFTER", title: "CHAOS & MUTATION", color: "var(--neon-purple)", desc: "인류 90% 사멸. 나이트메어 변이와 리프트 각성자 출현." },
+
+                    { year: "2060", title: "THE TOWER RISES", color: "var(--neon-gold)", desc: "아케인 타워 설립. 인류 최후의 방벽 건설 및 5계층(Tier) 확립." },
+
+                    { year: "PRESENT", title: "UNSTABLE PEACE", color: "var(--neon-green)", desc: "3대 세력(타워, 프리 에이전트, 컬트) 간의 위태로운 평화 유지." }
+
+                ]
+
+            },
+
+            codex: {
+
+                rift: {
+
+                    title: "RIFT SYSTEM", icon: "fa-bolt", color: "var(--neon-purple)", desc: "현실의 틈을 찢는 초상 능력",
+
+                    content: `
+
+                        <div class="lore-box" style="border-color:var(--neon-purple)">
+
+                            <div class="lore-h" style="color:var(--neon-purple)">DEFINITION & RISK</div>
+
+                            <p class="lore-p"><strong>[정의]</strong> 현실의 틈(리프트)을 찢어 초상 현상을 일으키는 힘.</p>
+
+                            <p class="lore-p"><strong>[등급]</strong> 
+
+                                <span style="color:var(--neon-gray)">F → E (비전투)</span> → 
+
+                                <span style="color:var(--neon-green)">D → C (일반)</span> → 
+
+                                <span style="color:var(--neon-purple)">B → A (정예)</span> → 
+
+                                <span style="color:var(--neon-red)">S (전략병기)</span>
+
+                            </p>
+
+                            <p class="lore-p" style="color:var(--neon-red)"><strong>[리스크]</strong> 능력 과사용 시 '과부하' 발생. 육체 붕괴 또는 정신 오염(나이트메어 변이) 위험.</p>
+
+                        </div>
+
+                        <div class="lore-box">
+
+                             <div class="lore-h" style="color:var(--neon-white)">5대 계열</div>
+
+                             <ul style="color:#ccc; padding-left:20px; line-height:1.6">
+
+                                <li><strong>물리계:</strong> 신체능력 초월 / 물질 구성 조작.</li>
+
+                                <li><strong>정신계:</strong> 텔레파시, 기억조작, 감정간섭, 정신지배.</li>
+
+                                <li><strong>현상계:</strong> 화염, 냉기, 전기 등 자연 원소 생성 및 제어.</li>
+
+                                <li><strong>공간계:</strong> 순간이동, 차원 수납, 공간 왜곡.</li>
+
+                                <li><strong class="redacted-text">시간계</strong>: 시간 정지/가속/회귀. (극도로 희귀/정보 통제됨)</li>
+
+                             </ul>
+
+                        </div>`
+
+                },
+
+                city: {
+
+                    title: "CITY STRUCTURE", icon: "fa-city", color: "var(--neon-cyan)", desc: "5계층(Tier) 도시 구조",
+
+                    content: `
+
+                        <div class="lore-box" style="border-color:var(--neon-gold)">
+
+                            <div class="lore-h" style="color:var(--neon-gold)">TIER 1: CORE CITADEL [최상]</div>
+
+                            <p class="lore-p">타워 최상층부 하늘 요새. 아케인 타워 사령부 및 최고위층 거주 구역.</p>
+
+                        </div>
+
+                        <div class="lore-box" style="border-color:var(--neon-cyan)">
+
+                            <div class="lore-h" style="color:var(--neon-cyan)">TIER 2: SAFE HAVEN [높음]</div>
+
+                            <p class="lore-p">타워의 보호를 받는 중상류층 거주 구역. 안정된 낙원.</p>
+
+                        </div>
+
+                        <div class="lore-box" style="border-color:var(--neon-white)">
+
+                            <div class="lore-h" style="color:var(--neon-white)">TIER 3: WORK SECTOR [보통]</div>
+
+                            <p class="lore-p">공업/농업 지대. 주간은 안전하나 야간에는 나이트메어 습격 위험 존재.</p>
+
+                        </div>
+
+                        <div class="lore-box" style="border-color:var(--neon-gray)">
+
+                            <div class="lore-h" style="color:var(--neon-gray)">TIER 4: SHADE MARKET [낮음]</div>
+
+                            <p class="lore-p">타워의 감시가 닿지 않는 무법지대. 용병, 범죄자, 프리 에이전트의 활동 거점.</p>
+
+                        </div>
+
+                         <div class="lore-box" style="border-color:var(--neon-red)">
+
+                            <div class="lore-h" style="color:var(--neon-red)">TIER 5: DEAD FRONTIER [최하]</div>
+
+                            <p class="lore-p">완전히 버려진 폐허. 나이트메어의 소굴이며 언더그라운드 생존자들은 지하에 숨어 산다.</p>
+
+                        </div>`
+
+                },
+
+                faction: {
+
+                    title: "FACTIONS", icon: "fa-users-between-lines", color: "#e0e0e0", desc: "주요 세력 및 관계",
+
+                    content: `
+
+                        <div class="lore-box">
+
+                            <div class="lore-h" style="color:var(--neon-gold)">아케인 타워 (Arcane Tower)</div>
+
+                            <p class="lore-p">목표: 질서 유지. 각성자 징집 및 관리. (본거지: Tier 1)</p>
+
+                            <p class="lore-p" style="font-size:0.85rem; color:#888;">vs 프리 에이전트: 적대 (통제 불가한 위협) / vs 언더그라운드: 무관심 (버린 패)</p>
+
+                        </div>
+
+                        <div class="lore-box">
+
+                            <div class="lore-h" style="color:var(--neon-green)">프리 에이전트 (Free Agents)</div>
+
+                            <p class="lore-p">목표: 자유 추구. 타워의 통제를 거부하는 독립 각성자 연합. (본거지: Tier 4)</p>
+
+                             <p class="lore-p" style="font-size:0.85rem; color:#888;">vs 아케인 타워: 불신 (위선자 집단)</p>
+
+                        </div>
+
+                         <div class="lore-box">
+
+                            <div class="lore-h" style="color:var(--neon-red)">나이트메어 컬트 (Nightmare Cult)</div>
+
+                            <p class="lore-p">목표: 전 인류의 '구원'. 변이를 통한 해방을 추구하는 광신도 집단.</p>
+
+                             <p class="lore-p" style="font-size:0.85rem; color:#888;">특징: 나이트메어와 소통/제어 가능. '정신 융합'이 진정한 평화라 믿음.</p>
+
+                        </div>
+
+                        <div class="lore-box">
+
+                            <div class="lore-h" style="color:var(--neon-gray)">언더그라운드 (Underground)</div>
+
+                            <p class="lore-p">목표: 생존 및 복수. Tier 5의 고립된 생존자 공동체.</p>
+
+                             <p class="lore-p" style="font-size:0.85rem; color:#888;">vs 아케인 타워: 증오 (자신들을 버리고 방벽을 세운 것에 대한 원망)</p>
+
+                        </div>`
+
+                },
+
+                nightmare: {
+
+                    title: "NIGHTMARES", icon: "fa-biohazard", color: "var(--neon-red)", desc: "적대적 생명체 데이터",
+
+                    content: `
+
+                        <div class="lore-box" style="border-color:var(--neon-red)">
+
+                            <div class="lore-h" style="color:var(--neon-red)">ENTITY GRADES</div>
+
+                            <ul style="color:#ccc; padding-left:20px; line-height:1.8">
+
+                                <li><strong style="color:var(--neon-gray)">NOISE (F~E)</strong>: 지성 없음. 검은 안개 형태. 본능적 공격.</li>
+
+                                <li><strong style="color:var(--neon-green)">PANIC (D~C)</strong>: 특정 감정(분노, 슬픔)에 반응. 뒤틀린 인간형.</li>
+
+                                <li><strong style="color:var(--neon-purple)">TRAUMA (B~A)</strong>: 지성 보유. 인간 언어 구사 가능. 신체 무기화.</li>
+
+                                <li><strong style="color:var(--neon-red); text-shadow:0 0 5px var(--neon-red);">APOCALYPSE (S+)</strong>: 재앙급 개체. 존재 자체로 주변 환경 왜곡. 도시 파괴 가능.</li>
+
+                            </ul>
+
+                        </div>`
+
+                }
+
+            },
+
+            characters: [
+
+                // Arcane Tower
+
+                { name: "IGNIS", faction: "Arcane Tower", role: "Commander", ability: "신체강화(S)", grade: "S", color: "var(--neon-gold)", quote: "타워의 불꽃은 꺼지지 않는다.", desc: "아케인 타워의 절대적인 지휘관. 과거 대전쟁 당시 혼자서 S급 나이트메어를 토벌한 전설적인 무력을 보유하고 있다.", image: USER_IMG_LINK, stats: {POW: 95, SPD: 80, INT: 85, TEC: 90, DEF: 95, PSY: 90} },
+
+                { name: "AIDEN", faction: "Arcane Tower", role: "Spec Ops", ability: "공간왜곡(A)", grade: "A", color: "var(--neon-cyan)", quote: "감정은 임무에 방해될 뿐.", desc: "감정이 제거된 듯한 완벽한 살인 기계. 타워의 더러운 일을 도맡아 처리한다.", image: USER_IMG_LINK, stats: {POW: 70, SPD: 95, INT: 80, TEC: 95, DEF: 60, PSY: 40} },
+
+                { name: "VERONICA", faction: "Arcane Tower", role: "Inquisitor", ability: "감정조작(B)", grade: "B", color: "var(--neon-purple)", quote: "네 비명소리, 제법 듣기 좋은걸?", desc: "타워 내부의 배신자를 색출하는 가학적인 성향의 심문관.", image: USER_IMG_LINK, stats: {POW: 50, SPD: 60, INT: 90, TEC: 85, DEF: 40, PSY: 95} },
+
+                { name: "ELISE", faction: "Arcane Tower", role: "Researcher", ability: "무능력(지능S)", grade: "None", color: "#888", quote: "이 데이터... 너무 아름다워!", desc: "윤리 의식이 결여된 천재 과학자. 나이트메어 생체 실험을 주도한다.", image: USER_IMG_LINK, stats: {POW: 10, SPD: 20, INT: 100, TEC: 90, DEF: 10, PSY: 70} },
+
+                { name: "LEA", faction: "Arcane Tower", role: "Rookie", ability: "감전(C)", grade: "C", color: "var(--neon-cyan)", quote: "제, 제가 할 수 있을까요?", desc: "이제 막 배치받은 신입 요원. 잠재력은 있으나 소심하다.", image: USER_IMG_LINK, stats: {POW: 40, SPD: 50, INT: 60, TEC: 40, DEF: 40, PSY: 30} },
+
+                // Free Agents
+
+                { name: "JACK", faction: "Free Agents", role: "Guild Master", ability: "탄약강화(A)", grade: "A", color: "var(--neon-green)", quote: "내 구역에선 내 법이 곧 룰이야.", desc: "셰이드 마켓의 길드장. 화끈한 성격으로 용병들의 신임을 얻고 있다.", image: USER_IMG_LINK, stats: {POW: 85, SPD: 60, INT: 75, TEC: 80, DEF: 80, PSY: 85} },
+
+                { name: "KAI", faction: "Free Agents", role: "Fixer", ability: "차원의 문(B)", grade: "B", color: "var(--neon-purple)", quote: "입금 확인. 작업 시작하지.", desc: "돈만 주면 무엇이든 처리하는 베테랑 해결사. 능글맞지만 실력은 확실하다.", image: USER_IMG_LINK, stats: {POW: 60, SPD: 90, INT: 85, TEC: 90, DEF: 50, PSY: 70} },
+
+                { name: "SILHOUETTE", faction: "Free Agents", role: "Broker", ability: "텔레파시(C)", grade: "C", color: "var(--neon-purple)", quote: "진실은 비싼 법이지.", desc: "정체불명의 정보상. 도시의 모든 소문을 듣고 있다.", image: USER_IMG_LINK, stats: {POW: 20, SPD: 40, INT: 95, TEC: 80, DEF: 20, PSY: 85} },
+
+                { name: "SARAH", faction: "Free Agents", role: "Healer", ability: "치유(C)", grade: "C", color: "var(--neon-green)", quote: "아프지 않을 거예요.", desc: "전장의 성녀라 불리는 치유사. 중립적 위치를 고수한다.", image: USER_IMG_LINK, stats: {POW: 10, SPD: 30, INT: 70, TEC: 85, DEF: 20, PSY: 90} },
+
+                { name: "BLAZE", faction: "Free Agents", role: "Berserker", ability: "화염(B)", grade: "B", color: "var(--neon-red)", quote: "다 태워버리면 되는 거잖아?!", desc: "전투광. 화염을 몸에 두르고 적진으로 돌격한다.", image: USER_IMG_LINK, stats: {POW: 90, SPD: 70, INT: 40, TEC: 60, DEF: 70, PSY: 50} },
+
+                // Cult
+
+                { name: "LIBIDO", faction: "Cult", role: "Prophet", ability: "회귀(?)", grade: "???", color: "var(--neon-red)", quote: "파멸만이 진정한 구원이다.", desc: "나이트메어 컬트의 교주. 인간의 형상을 하고 있으나 내면은 알 수 없다.", image: USER_IMG_LINK, stats: {POW: 100, SPD: 100, INT: 100, TEC: 100, DEF: 100, PSY: 100} },
+
+                { name: "MORGANA", faction: "Cult", role: "High Priest", ability: "신념조정(A)", grade: "A", color: "var(--neon-red)", quote: "그분의 목소리가 들리지 않느냐?", desc: "광신도들을 이끄는 대사제. 세뇌 능력이 탁월하다.", image: USER_IMG_LINK, stats: {POW: 30, SPD: 40, INT: 90, TEC: 80, DEF: 30, PSY: 100} },
+
+                { name: "MERIEL", faction: "Cult", role: "Archivist", ability: "절대기억(C)", grade: "C", color: "#888", quote: "모든 것은 기록되어야 해.", desc: "컬트의 모든 실험과 의식을 기록하는 기록관.", image: USER_IMG_LINK, stats: {POW: 15, SPD: 25, INT: 100, TEC: 60, DEF: 20, PSY: 50} },
+
+                { name: "GAIL", faction: "Cult", role: "Believer", ability: "광폭화(A)", grade: "A", color: "var(--neon-red)", quote: "...", desc: "고통을 느끼지 않는 광신도 전사.", image: USER_IMG_LINK, stats: {POW: 90, SPD: 70, INT: 10, TEC: 40, DEF: 90, PSY: 20} },
+
+                { name: "FENRIR", faction: "Cult", role: "Executioner", ability: "변이/물리(S)", grade: "S", color: "var(--neon-red)", quote: "크르르... 죽인다...", desc: "에이든의 동생이었으나 납치되어 개조된 변이체. 이성을 잃고 살육 병기가 되었다.", image: USER_IMG_LINK, stats: {POW: 98, SPD: 90, INT: 10, TEC: 50, DEF: 95, PSY: 10} },
+
+                // Underground
+
+                { name: "LUKE", faction: "Underground", role: "Leader", ability: "신속화(B)", grade: "B", color: "#888", quote: "우린 살아서 내일을 볼 거야.", desc: "Tier 5 생존자들의 리더. 책임감이 강하다.", image: USER_IMG_LINK, stats: {POW: 60, SPD: 85, INT: 75, TEC: 70, DEF: 60, PSY: 90} },
+
+                { name: "HANA", faction: "Underground", role: "Mechanic", ability: "무능력", grade: "None", color: "#888", quote: "이 고철? 조금만 손보면 대포가 되지!", desc: "천재적인 손재주를 가진 정비공.", image: USER_IMG_LINK, stats: {POW: 30, SPD: 40, INT: 80, TEC: 95, DEF: 30, PSY: 60} },
+
+                { name: "JIN", faction: "Underground", role: "Scout", ability: "1인공간이동(C)", grade: "C", color: "var(--neon-cyan)", quote: "기척이 느껴져. 숨어.", desc: "위험을 감지하고 정찰하는 척후병.", image: USER_IMG_LINK, stats: {POW: 40, SPD: 90, INT: 60, TEC: 70, DEF: 30, PSY: 50} },
+
+                { name: "NIX", faction: "Underground", role: "Rookie", ability: "무능력", grade: "None", color: "#888", quote: "나도 싸울 수 있어!", desc: "혈기 왕성한 막내.", image: USER_IMG_LINK, stats: {POW: 45, SPD: 55, INT: 40, TEC: 30, DEF: 40, PSY: 60} },
+
+                // Others
+
+                { name: "NOAH", faction: "Others", role: "Wanderer", ability: "시간조정(?)", grade: "???", color: "#fff", quote: "이 장면... 전에도 본 적 있어.", desc: "기억상실증 소년. 타임루프를 겪는 것으로 추정된다.", image: USER_IMG_LINK, stats: {POW: 20, SPD: 30, INT: 60, TEC: 90, DEF: 20, PSY: 100} },
+
+                { name: "MARCO", faction: "Others", role: "Merchant", ability: "무능력", grade: "None", color: "#888", quote: "돈이면 다 해결되지.", desc: "전쟁통에도 돈을 버는 거상.", image: USER_IMG_LINK, stats: {POW: 20, SPD: 20, INT: 90, TEC: 50, DEF: 30, PSY: 80} },
+
+                { name: "FINN", faction: "Others", role: "Survivor", ability: "잠재자", grade: "Unknown", color: "var(--neon-cyan)", quote: "귀찮게 하지 마.", desc: "숨겨진 힘을 가진 은둔 고수.", image: USER_IMG_LINK, stats: {POW: 85, SPD: 85, INT: 85, TEC: 85, DEF: 85, PSY: 85} },
+
+                { name: "DNIBALA", faction: "Others", role: "Mutant", ability: "불명", grade: "Unknown", color: "var(--neon-purple)", quote: "흥미롭군.", desc: "이성을 유지한 채 변이된 특이 개체.", image: USER_IMG_LINK, stats: {POW: 80, SPD: 70, INT: 60, TEC: 50, DEF: 90, PSY: 40} },
+
+                { name: "CASSANDRA", faction: "Others", role: "Seer", ability: "예언(D)", grade: "D", color: "#888", quote: "검은 태양이... 떨어지고 있어...", desc: "미래의 파멸을 예견하는 미치광이 예언가.", image: USER_IMG_LINK, stats: {POW: 10, SPD: 10, INT: 40, TEC: 10, DEF: 10, PSY: 100} }
+
+            ],
+
+            logs: {
+
+                boot: { title: "SYS_BOOT.LOG", content: "> SYSTEM KERNEL LOADING... OK<br>> CHECKING MEMORY INTEGRITY... OK<br>> CONNECTING TO SECURE ARCHIVE...<br>> WELCOME, ADMINISTRATOR.<br>> WARNING: UNAUTHORIZED ACCESS ATTEMPT DETECTED IN SECTOR 4." },
+
+                report: { title: "INCIDENT_2058.TXT", content: "DATE: 2058.11.02<br>EVENT: THE ECLIPSE FALL<br><br>검은 운석이 대서양에 낙하했다. 충격파로 해안 도시들이 소멸했으며, 대기 중에 살포된 '더스트'로 인해 통신이 두절되었다. 사람들의 비명소리가... 들리지 않게 되었다." },
+
+                exp: { title: "EXP_SUBJECT_099.ENC", content: "SUBJECT: FENRIR<br>STATUS: UNSTABLE<br><br>피험체 099번. 나이트메어 인자 주입 성공. 신체 변형률 40%. 이성 수치 급격히 하락 중. 제어 불가능. 격리실 폐쇄 요망. <span style='color:red'>[CONNECTION LOST]</span>" },
+
+                note: { title: "UNKNOWN_NOTE.TXT", content: "그들은 거짓말을 하고 있어. 타워는 우리를 지키는 게 아니야. 우리를 '사육'하고 있는 거야. 리프트 능력자는 그들에게 그저 잘 벼려진 칼일 뿐이지. 도망쳐야 해. - A" }
+
+            }
+
+        };
+
+        /* =========================================
+
+           [CORE LOGIC - BOOT SEQUENCE]
+
+           ========================================= */
+
+        
+
+        function bootSystem() {
+
+            playSound('access');
+
+            
+
+            // 1. 기존 로고/버튼 숨기기
+
+            document.getElementById('intro-ui-wrapper').classList.add('hidden');
+
+            
+
+            // 2. 부팅 화면 표시
+
+            const bootScreen = document.getElementById('boot-sequence');
+
+            bootScreen.classList.remove('hidden');
+
+            
+
+            // 3. 로그 및 로딩 바 실행
+
+            const logArea = document.getElementById('boot-log-area');
+
+            const loaderBar = document.getElementById('boot-loader-bar');
+
+            const loaderText = document.getElementById('boot-percent');
+
+            
+
+            const logs = [
+
+                "INITIALIZING KERNEL...",
+
+                "LOADING SECURITY MODULES...",
+
+                "BYPASSING FIREWALL...",
+
+                "DECRYPTING ARCHIVE...",
+
+                "ACCESS GRANTED."
+
+            ];
+
+            let progress = 0;
+
+            let logIndex = 0;
+
+            // 로그 출력 인터벌
+
+            const logInterval = setInterval(() => {
+
+                if(logIndex < logs.length) {
+
+                    const line = document.createElement('div');
+
+                    line.className = 'boot-line';
+
+                    line.innerText = `> ${logs[logIndex]}`;
+
+                    logArea.appendChild(line);
+
+                    logArea.scrollTop = logArea.scrollHeight; // Auto scroll
+
+                    playSound('type');
+
+                    logIndex++;
+
+                }
+
+            }, 300);
+
+            // 로딩 바 진행 인터벌
+
+            const loadInterval = setInterval(() => {
+
+                progress += 2; // 속도 조절
+
+                if(progress > 100) progress = 100;
+
+                
+
+                loaderBar.style.width = `${progress}%`;
+
+                loaderText.innerText = `${progress}%`;
+
+                if(progress >= 100) {
+
+                    clearInterval(loadInterval);
+
+                    clearInterval(logInterval);
+
+                    
+
+                    // 완료 시 플래시 및 화면 전환
+
+                    setTimeout(triggerFlashAndSwitch, 300);
+
+                }
+
+            }, 30);
+
+        }
+
+        function triggerFlashAndSwitch() {
+
+            // 플래시 효과
+
+            const flash = document.getElementById('flash-overlay');
+
+            flash.classList.add('flash-active');
+
+            playSound('alert');
+
+            // 화면 전환 (플래시가 가장 밝을 때 수행)
+
+            setTimeout(() => {
+
+                document.getElementById('intro-layer').classList.add('hidden');
+
+                document.getElementById('main-interface').classList.remove('hidden');
+
+                void document.getElementById('main-interface').offsetWidth;
+
+                document.getElementById('main-interface').classList.add('active');
+
+                
+
+                // 플래시 제거
+
+                setTimeout(() => {
+
+                    flash.classList.remove('flash-active');
+
+                }, 1000);
+
+                switchTab('world');
+
+            }, 200);
+
+        }
+
+        function returnToTitle() {
+
+            playSound('click');
+
+            document.getElementById('main-interface').classList.remove('active');
+
+            
+
+            // 초기화
+
+            document.getElementById('boot-sequence').classList.add('hidden');
+
+            document.getElementById('intro-ui-wrapper').classList.remove('hidden');
+
+            document.getElementById('boot-log-area').innerHTML = '';
+
+            document.getElementById('boot-loader-bar').style.width = '0%';
+
+            document.getElementById('boot-percent').innerText = '0%';
+
+            setTimeout(() => {
+
+                document.getElementById('main-interface').classList.add('hidden');
+
+                document.getElementById('intro-layer').classList.remove('hidden');
+
+                void document.getElementById('intro-layer').offsetWidth;
+
+                document.getElementById('intro-layer').style.opacity = '1';
+
+            }, 800);
+
+        }
+
+        function switchTab(tabId) {
+
+            playSound('click');
+
+            closeDetail();
+
+            closeModal();
+
+            document.querySelectorAll('.section-panel').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(`view-${tabId}`).classList.add('active');
+
+            
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.querySelector(`.nav-btn[onclick="switchTab('${tabId}')"]`).classList.add('active');
+
+            if(tabId === 'world') loadTimeline();
+
+            if(tabId === 'codex') loadCodex();
+
+            if(tabId === 'chars') filterChars('all');
+
+            if(tabId === 'logs') loadLogs();
+
+        }
+
+        /* --- RENDERERS --- */
+
+        
+
+        function loadTimeline() {
+
+            const container = document.getElementById('world-container');
+
+            if(container.innerHTML.trim() !== "") return;
+
+            DB.world.basics.forEach(b => {
+
+                container.innerHTML += `
+
+                    <div class="basic-setting cut-box">
+
+                        <div class="basic-title"><i class="fa-solid fa-triangle-exclamation"></i> ${b.title}</div>
+
+                        <div class="basic-desc">${b.desc}</div>
+
+                    </div>
+
+                `;
+
+            });
+
+            container.innerHTML += `<div class="world-header"></div>`;
+
+            DB.world.timeline.forEach(t => {
+
+                container.innerHTML += `
+
+                    <div class="timeline-item" style="--color:${t.color}">
+
+                        <div class="t-year" style="color:${t.color}">${t.year}</div>
+
+                        <div class="t-title">${t.title}</div>
+
+                        <div class="t-desc">${t.desc}</div>
+
+                    </div>
+
+                `;
+
+            });
+
+        }
+
+        function loadCodex() {
+
+            const grid = document.getElementById('codex-grid');
+
+            if(grid.innerHTML.trim() !== "") return;
+
+            Object.keys(DB.codex).forEach(key => {
+
+                const data = DB.codex[key];
+
+                const div = document.createElement('div');
+
+                div.className = 'codex-card';
+
+                div.style.setProperty('--accent', data.color);
+
+                div.onclick = () => openDetail(key);
+
+                div.innerHTML = `
+
+                    <i class="fa-solid ${data.icon} cc-icon"></i>
+
+                    <div class="cc-title">${data.title}</div>
+
+                    <div class="cc-desc">${data.desc}</div>
+
+                `;
+
+                grid.appendChild(div);
+
+            });
+
+        }
+
+        function openDetail(key) {
+
+            playSound('click');
+
+            const data = DB.codex[key];
+
+            document.getElementById('cd-title').innerText = data.title;
+
+            document.getElementById('cd-title').style.color = data.color;
+
+            document.getElementById('cd-content').innerHTML = data.content;
+
+            document.getElementById('codex-detail').classList.add('open');
+
+        }
+
+        function closeDetail() { 
+
+            const detail = document.getElementById('codex-detail');
+
+            if (detail.classList.contains('open')) {
+
+                playSound('click'); 
+
+                detail.classList.remove('open'); 
+
+            }
+
+        }
+
+        function filterChars(faction) {
+
+            document.querySelectorAll('.cf-btn').forEach(b => {
+
+                b.classList.remove('active');
+
+                if(b.innerText.includes(faction.toUpperCase()) || (faction === 'all' && b.innerText === 'ALL')) b.classList.add('active');
+
+            });
+
+            const grid = document.getElementById('char-grid');
+
+            grid.innerHTML = '';
+
+            
+
+            const list = faction === 'all' ? DB.characters : DB.characters.filter(c => c.faction === faction);
+
+            list.forEach(c => {
+
+                const div = document.createElement('div');
+
+                div.className = 'char-card';
+
+                div.style.setProperty('--accent', c.color);
+
+                div.onclick = () => openModal(c);
+
+                div.innerHTML = `
+
+                    <img src="${c.image}" class="char-bg-img">
+
+                    <div class="c-side"></div>
+
+                    <div class="c-body">
+
+                        <div class="c-name">${c.name}</div>
+
+                        <div class="c-role">${c.role}</div>
+
+                        <div class="c-grade">${c.grade}</div>
+
+                    </div>
+
+                `;
+
+                grid.appendChild(div);
+
+            });
+
+        }
+
+        /* --- LOGS & TERMINAL --- */
+
+        function loadLogs() {
+
+            const list = document.getElementById('log-list');
+
+            if(list.innerHTML.trim() !== "") return;
+
+            Object.keys(DB.logs).forEach(key => {
+
+                const log = DB.logs[key];
+
+                const div = document.createElement('div');
+
+                div.className = 'log-item';
+
+                div.innerHTML = `<i class="fa-regular fa-file-code"></i> ${log.title}`;
+
+                div.onclick = () => runTypewriter(log.content, div);
+
+                list.appendChild(div);
+
+            });
+
+        }
+
+        // Helper for async delays
+
+        function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        // Updated Typewriter with variable speed
+
+        async function runTypewriter(text, el) {
+
+            playSound('click');
+
+            document.querySelectorAll('.log-item').forEach(i => i.classList.remove('active'));
+
+            el.classList.add('active');
+
+            
+
+            const output = document.getElementById('log-output');
+
+            output.innerHTML = "> ACCESSING FILE...<br>";
+
+            
+
+            // Clean previous running intervals if any (though async function handles its own flow, simple variable reset is good practice)
+
+            
+
+            // Regex to split by HTML tags or characters
+
+            const chunks = text.match(/<[^>]+>|[^<]/g); 
+
+            if(!chunks) return;
+
+            for(let i=0; i<chunks.length; i++) {
+
+                const chunk = chunks[i];
+
+                
+
+                // Append text
+
+                output.innerHTML = output.innerHTML.replace('<span class="cursor"></span>', '') + chunk + '<span class="cursor"></span>';
+
+                
+
+                // Scroll to bottom
+
+                const viewer = document.querySelector('.log-viewer');
+
+                viewer.scrollTop = viewer.scrollHeight;
+
+                
+
+                // Sound effect (less frequent)
+
+                if(i % 3 === 0) playSound('type');
+
+                // Delay Logic
+
+                if (chunk === '<br>') {
+
+                    await wait(200); // 0.2초 대기 (줄바꿈)
+
+                } else {
+
+                    await wait(30); // 0.03초 대기 (빠른 타자)
+
+                }
+
+            }
+
+        }
+
+        document.getElementById('term-input').addEventListener('keydown', async function(e) {
+
+            if(e.key === 'Enter') {
+
+                const cmd = this.value.trim();
+
+                this.value = '';
+
+                const output = document.getElementById('log-output');
+
+                output.innerHTML = output.innerHTML.replace('<span class="cursor"></span>', '') + `<br><span style="color:#fff">ADMIN@EGO:~$ ${cmd}</span><br>`;
+
+                
+
+                if(DB.secrets[cmd]) {
+
+                    playSound('alert'); 
+
+                    const warnLayer = document.getElementById('warning-layer');
+
+                    warnLayer.classList.remove('hidden');
+
+                    
+
+                    // Display Warning for 2 seconds then show content
+
+                    setTimeout(async () => {
+
+                        warnLayer.classList.add('hidden'); 
+
+                        playSound('access');
+
+                        
+
+                        // Use the new typewriter logic for secret content too
+
+                        // But secrets are wrapped in a div, so we just dump it for now or type it out.
+
+                        // For complex HTML structure in secrets, typing might break tags.
+
+                        // Let's just append it with a small delay for effect.
+
+                        output.innerHTML += '<span class="cursor"></span>'; 
+
+                        
+
+                        // Simple manual type for the secret block content isn't easy because of the heavy HTML.
+
+                        // We will just reveal it.
+
+                        output.innerHTML = output.innerHTML.replace('<span class="cursor"></span>', '') + DB.secrets[cmd] + '<span class="cursor"></span>';
+
+                         document.querySelector('.log-viewer').scrollTop = document.querySelector('.log-viewer').scrollHeight;
+
+                    }, 2000);
+
+                } else {
+
+                    let response = "";
+
+                    if(cmd.toLowerCase() === 'help') response = "> AVAILABLE COMMANDS: STATUS, CLEAR, DATE, LIST<br>> HINT: ENTER ENTITY NAME FOR CLASSIFIED INFO.";
+
+                    else if(cmd.toLowerCase() === 'status') response = "> SYSTEM INTEGRITY: 98%<br>> THREAT LEVEL: LOW";
+
+                    else if(cmd.toLowerCase() === 'clear') { output.innerHTML = '>'; return; }
+
+                    else if(cmd.toLowerCase() === 'list') response = "> FILES: SYS_BOOT.LOG, INCIDENT_2058.TXT...";
+
+                    else response = `> ERROR: COMMAND '${cmd}' NOT FOUND.`;
+
+                    
+
+                    // Run typewriter for response
+
+                    const chunks = response.match(/<[^>]+>|[^<]/g);
+
+                    if(chunks) {
+
+                        for(let i=0; i<chunks.length; i++) {
+
+                             output.innerHTML = output.innerHTML.replace('<span class="cursor"></span>', '') + chunks[i] + '<span class="cursor"></span>';
+
+                             document.querySelector('.log-viewer').scrollTop = document.querySelector('.log-viewer').scrollHeight;
+
+                             if(chunks[i] === '<br>') await wait(200);
+
+                             else await wait(30);
+
+                             if(i%3===0) playSound('type');
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+        /* --- CHART GENERATION (HEXAGON) --- */
+
+        function createHexChart(stats) {
+
+            const keys = ['POW', 'SPD', 'INT', 'TEC', 'DEF', 'PSY'];
+
+            const labels = ['POW', 'SPD', 'INT', 'TEC', 'DEF', 'PSY'];
+
+            const center = 100;
+
+            const radius = 80;
+
+            const points = [];
+
+            // 1. Calculate Polygon Points
+
+            keys.forEach((key, i) => {
+
+                const val = stats ? (stats[key] || 0) : 0;
+
+                const angle = (Math.PI / 3) * i - (Math.PI / 2); // -90deg offset (Start Top)
+
+                const r = (val / 100) * radius;
+
+                const x = center + Math.cos(angle) * r;
+
+                const y = center + Math.sin(angle) * r;
+
+                points.push(`${x},${y}`);
+
+            });
+
+            // 2. Generate Background Hexagons (Guide)
+
+            let bgHex = '';
+
+            [100, 75, 50, 25].forEach(scale => {
+
+                const bgPoints = [];
+
+                for(let i=0; i<6; i++) {
+
+                    const angle = (Math.PI / 3) * i - (Math.PI / 2);
+
+                    const r = (scale / 100) * radius;
+
+                    const x = center + Math.cos(angle) * r;
+
+                    const y = center + Math.sin(angle) * r;
+
+                    bgPoints.push(`${x},${y}`);
+
+                }
+
+                bgHex += `<polygon points="${bgPoints.join(' ')}" class="chart-bg" />`;
+
+            });
+
+            // 3. Generate Labels
+
+            let labelSvg = '';
+
+            labels.forEach((label, i) => {
+
+                const angle = (Math.PI / 3) * i - (Math.PI / 2);
+
+                const r = radius + 15; // Label offset
+
+                const x = center + Math.cos(angle) * r;
+
+                const y = center + Math.sin(angle) * r + 4; // Adjust text vertical align
+
+                labelSvg += `<text x="${x}" y="${y}" class="chart-label">${label}</text>`;
+
+            });
+
+            // 4. Construct SVG
+
+            const polyPoints = points.join(' ');
+
+            return `
+
+                <svg width="200" height="200" viewBox="0 0 200 200">
+
+                    ${bgHex}
+
+                    <polygon points="${polyPoints}" class="chart-polygon" />
+
+                    ${points.map(p => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="2" class="chart-dot" />`).join('')}
+
+                    ${labelSvg}
+
+                </svg>
+
+            `;
+
+        }
+
+        /* --- MODAL --- */
+
+        function openModal(c) {
+
+            playSound('click');
+
+            document.getElementById('m-name').innerText = c.name;
+
+            document.getElementById('m-meta').innerText = `${c.faction} // ${c.role}`;
+
+            document.getElementById('m-meta').style.color = c.color;
+
+            document.getElementById('m-ability').innerText = c.ability;
+
+            document.getElementById('m-grade').innerText = c.grade;
+
+            document.getElementById('m-quote').innerText = c.quote;
+
+            document.getElementById('m-desc').innerText = c.desc;
+
+            document.getElementById('m-img').src = c.image;
+
+            
+
+            const side = document.getElementById('m-side');
+
+            side.style.borderRightColor = c.color;
+
+            
+
+            // CHART RENDER
+
+            const chartArea = document.getElementById('radar-chart-area');
+
+            if(c.stats) {
+
+                chartArea.innerHTML = createHexChart(c.stats);
+
+                // Update chart accent color
+
+                setTimeout(() => {
+
+                    const poly = chartArea.querySelector('.chart-polygon');
+
+                    const dots = chartArea.querySelectorAll('.chart-dot');
+
+                    if(poly) { 
+
+                        poly.style.stroke = c.color; 
+
+                        poly.style.fill = c.color.replace(')', ', 0.2)').replace('rgb', 'rgba'); // simple hack for rgba
+
+                    }
+
+                    dots.forEach(d => d.style.fill = c.color);
+
+                }, 10);
+
+            } else {
+
+                chartArea.innerHTML = '<div style="color:#555">NO BATTLE DATA</div>';
+
+            }
+
+            document.getElementById('char-modal').classList.add('active');
+
+        }
+
+        function closeModal() { 
+
+            const modal = document.getElementById('char-modal');
+
+            if (modal.classList.contains('active')) {
+
+                playSound('click'); 
+
+                modal.classList.remove('active'); 
+
+            }
+
+        }
+
+        // TOOLTIP
+
+        const tooltip = document.getElementById('tooltip');
+
+        document.addEventListener('mousemove', (e) => {
+
+            if(e.target.classList.contains('redacted-text')) {
+
+                tooltip.style.opacity = '1';
+
+                tooltip.style.left = e.pageX + 15 + 'px';
+
+                tooltip.style.top = e.pageY + 15 + 'px';
+
+            } else {
+
+                tooltip.style.opacity = '0';
+
+            }
+
+        });
+
+        document.addEventListener('keydown', (e) => {
+
+            if(e.key === "Escape") { 
+
+                if(document.getElementById('codex-detail').classList.contains('open')) closeDetail();
+
+                if(document.getElementById('char-modal').classList.contains('active')) closeModal();
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
